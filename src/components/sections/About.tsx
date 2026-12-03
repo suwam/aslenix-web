@@ -140,9 +140,6 @@ export const About = () => {
             <div className="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {[1, 2, 3].map((i) => (
                 <div key={i} className="bg-white rounded-2xl p-7 flex flex-col items-center w-full border border-slate-100 shadow-sm animate-pulse">
-                  <div className="w-full flex justify-end mb-2">
-                    <div className="h-3 w-16 bg-slate-200 rounded"></div>
-                  </div>
                   <div className="mb-6 mt-2 h-32 w-32 rounded-2xl bg-slate-200"></div>
                   <div className="h-5 w-32 bg-slate-200 rounded mb-2"></div>
                   <div className="h-3 w-24 bg-slate-200 rounded mb-4"></div>
@@ -167,12 +164,6 @@ export const About = () => {
                     <div className={`absolute inset-0 bg-gradient-to-b ${theme.gradient} to-transparent pointer-events-none opacity-60`} />
                     
                     <div className="relative z-10 w-full flex flex-col items-center">
-                      <div className="w-full flex justify-end mb-2">
-                        <div className={`text-[10px] font-bold tracking-widest uppercase ${theme.text} opacity-80 mt-1`}>
-                          LEADERSHIP
-                        </div>
-                      </div>
-                      
                       <div className="mb-6 mt-2 relative">
                         {member.photo_url ? (
                           <img src={member.photo_url} alt={member.name} loading="lazy" decoding="async" className={`h-32 w-32 rounded-2xl object-cover border-2 border-white shadow-md mx-auto transition-transform group-hover:scale-105 duration-500 ring-2 ring-slate-50`} />
