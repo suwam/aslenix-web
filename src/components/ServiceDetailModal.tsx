@@ -137,6 +137,7 @@ export const ServiceDetailModal = ({ service, open, onOpenChange }: Props) => {
                 </motion.section>
 
                 {/* 5. Packages */}
+                {service.packages.length > 0 && (
                 <motion.section {...sectionFade} transition={{ delay: 0.25 }}>
                   <SectionHeader icon={Package} title="Pricing & Packages" />
                   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -233,8 +234,10 @@ export const ServiceDetailModal = ({ service, open, onOpenChange }: Props) => {
                   </p>
                   <p className="mt-2 text-xs text-foreground/80 leading-relaxed">{PRICING_CTA}</p>
                 </motion.section>
+                )}
 
                 {/* 6. Case Studies */}
+                {service.caseStudies.length > 0 && (
                 <motion.section {...sectionFade} transition={{ delay: 0.3 }}>
                   <SectionHeader icon={Briefcase} title="Related Case Studies" />
                   <div className="grid sm:grid-cols-2 gap-4">
@@ -247,8 +250,10 @@ export const ServiceDetailModal = ({ service, open, onOpenChange }: Props) => {
                     ))}
                   </div>
                 </motion.section>
+                )}
 
                 {/* 7. FAQ */}
+                {service.faqs.length > 0 && (
                 <motion.section {...sectionFade} transition={{ delay: 0.35 }}>
                   <SectionHeader icon={HelpCircle} title="Frequently Asked Questions" />
                   <div className="space-y-3">
@@ -266,6 +271,7 @@ export const ServiceDetailModal = ({ service, open, onOpenChange }: Props) => {
                     ))}
                   </div>
                 </motion.section>
+                )}
 
                 {/* 8 + 9. CTA + Quick Contact */}
                 <motion.section {...sectionFade} transition={{ delay: 0.4 }}>

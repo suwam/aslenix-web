@@ -10,6 +10,7 @@ import { ArrowDown, ArrowUp, Film, ImageIcon, Plus, Save, Trash2, Upload } from 
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
 import { getVideoEmbedUrl, isVideoSource, type HeroSlide } from "@/lib/video";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 const normalizeSlides = (value: unknown): HeroSlide[] => {
   if (!Array.isArray(value)) return [];
@@ -231,6 +232,12 @@ const AdminHomepage = () => {
     };
     const { error } = await supabase.from("homepage_content").upsert(payload);
     if (error) return toast.error(error.message);
+    try {
+      window.localStorage.setItem("aslenix:homepage-content:v1", JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+    notifyTableUpdated("homepage_content");
     setRow((r: any) => ({ ...r, hero_slides: slides }));
     const videoCount = slides.filter((s) => isVideoSource(s.src, s.type)).length;
     const imageCount = slides.length - videoCount;

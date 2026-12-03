@@ -10,6 +10,7 @@ import { MediaPicker } from "@/components/admin/MediaPicker";
 import { Plus, Pencil, Trash2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 type TeamMember = {
   id?: string;
@@ -76,6 +77,7 @@ const AdminTeam = () => {
     }
 
     toast.success(`${editing.id ? "Updated" : "Created"} team member`);
+    notifyTableUpdated("team_members");
     await logActivity(
       `${editing.id ? "Updated" : "Created"} team member: ${editing.name}`,
       "team_members",
@@ -93,6 +95,7 @@ const AdminTeam = () => {
       toast.error(error.message);
       return;
     }
+    notifyTableUpdated("team_members");
     toast.success("Deleted team member");
     loadMembers();
   };

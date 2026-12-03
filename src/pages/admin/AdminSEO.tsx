@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Plus, Save, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 const DEFAULT_PAGES = ["home", "about", "services", "projects", "blog", "contact"];
 
@@ -43,6 +44,7 @@ const AdminSEO = () => {
       ? await supabase.from("seo_meta").update(payload).eq("id", row.id)
       : await supabase.from("seo_meta").insert(payload);
     if (error) return toast.error(error.message);
+    notifyTableUpdated("seo_meta");
     toast.success(`Saved ${row.page_key}`);
     await logActivity(`Updated SEO for ${row.page_key}`, "seo_meta", row.page_key);
     load();
@@ -52,6 +54,7 @@ const AdminSEO = () => {
     if (!row.id) return;
     if (!confirm(`Delete SEO for ${row.page_key}?`)) return;
     await supabase.from("seo_meta").delete().eq("id", row.id);
+    notifyTableUpdated("seo_meta");
     toast.success("Deleted");
     load();
   };

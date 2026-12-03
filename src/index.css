@@ -190,20 +190,13 @@
   .btn-ai-glass {
     position: relative;
     isolation: isolate;
-    background: linear-gradient(
-      135deg,
-      rgba(186, 230, 253, 0.38) 0%,
-      rgba(186, 230, 253, 0.18) 100%
-    );
+    background: linear-gradient(135deg, rgba(186, 230, 253, 0.38) 0%, rgba(186, 230, 253, 0.18) 100%);
     background-color: rgba(255, 255, 255, 0.46);
     backdrop-filter: blur(20px) saturate(160%);
     -webkit-backdrop-filter: blur(20px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.65);
     color: hsl(222 47% 11%);
-    box-shadow:
-      0 10px 28px -10px rgba(56, 189, 248, 0.34),
-      0 4px 12px -4px rgba(15, 23, 42, 0.06),
-      inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: 0 10px 28px -10px rgba(56, 189, 248, 0.34), 0 4px 12px -4px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
     transition: all 0.35s var(--transition-smooth);
   }
 
@@ -213,11 +206,7 @@
     inset: -1px;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgba(125, 211, 252, 0.8) 0%,
-      rgba(186, 230, 253, 0.45) 100%
-    );
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.8) 0%, rgba(186, 230, 253, 0.45) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
@@ -228,17 +217,10 @@
   }
 
   .btn-ai-glass:hover {
-    background: linear-gradient(
-      135deg,
-      rgba(186, 230, 253, 0.5) 0%,
-      rgba(186, 230, 253, 0.28) 100%
-    );
+    background: linear-gradient(135deg, rgba(186, 230, 253, 0.5) 0%, rgba(186, 230, 253, 0.28) 100%);
     background-color: rgba(255, 255, 255, 0.56);
     transform: translateY(-2px) scale(1.015);
-    box-shadow:
-      0 16px 34px -10px rgba(56, 189, 248, 0.42),
-      0 6px 16px -4px rgba(15, 23, 42, 0.08),
-      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    box-shadow: 0 16px 34px -10px rgba(56, 189, 248, 0.42), 0 6px 16px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
   }
 
   .btn-ai-glass:hover::before {
@@ -248,19 +230,13 @@
   .btn-ai-glass-soft {
     position: relative;
     isolation: isolate;
-    background: linear-gradient(
-      135deg,
-      rgba(186, 230, 253, 0.18) 0%,
-      rgba(186, 230, 253, 0.08) 100%
-    );
+    background: linear-gradient(135deg, rgba(186, 230, 253, 0.18) 0%, rgba(186, 230, 253, 0.08) 100%);
     background-color: rgba(255, 255, 255, 0.38);
     backdrop-filter: blur(18px) saturate(150%);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
     border: 1px solid rgba(255, 255, 255, 0.6);
     color: hsl(222 47% 11%);
-    box-shadow:
-      0 6px 20px -8px rgba(56, 189, 248, 0.18),
-      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    box-shadow: 0 6px 20px -8px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     transition: all 0.35s var(--transition-smooth);
   }
 
@@ -270,11 +246,7 @@
     inset: -1px;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgba(125, 211, 252, 0.5) 0%,
-      rgba(186, 230, 253, 0.28) 100%
-    );
+    background: linear-gradient(135deg, rgba(125, 211, 252, 0.5) 0%, rgba(186, 230, 253, 0.28) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
@@ -285,16 +257,10 @@
   }
 
   .btn-ai-glass-soft:hover {
-    background: linear-gradient(
-      135deg,
-      rgba(186, 230, 253, 0.32) 0%,
-      rgba(186, 230, 253, 0.16) 100%
-    );
+    background: linear-gradient(135deg, rgba(186, 230, 253, 0.32) 0%, rgba(186, 230, 253, 0.16) 100%);
     background-color: rgba(255, 255, 255, 0.5);
     transform: translateY(-1px);
-    box-shadow:
-      0 12px 26px -8px rgba(56, 189, 248, 0.28),
-      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    box-shadow: 0 12px 26px -8px rgba(56, 189, 248, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 
   .btn-ai-glass-soft:hover::before {
@@ -319,18 +285,6 @@
 
   .animate-enter-side {
     animation: enter-side 0.75s var(--transition-smooth) 0.08s both;
-  }
-
-  @keyframes mosaic-tile-reveal {
-    from {
-      opacity: 0;
-      transform: translateY(12px) scale(0.985);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
   }
 
   .animate-mosaic-tile {
@@ -477,6 +431,18 @@
     margin-left: auto;
     color: #64748b;
     font-weight: 600;
+  }
+}
+
+@keyframes mosaic-tile-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }
 

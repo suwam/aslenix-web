@@ -70,7 +70,7 @@ export const Contact = () => {
       return;
     }
 
-    const { error: mailError } = await supabase.functions.invoke("send-contact-email", {
+    const { data: mailData, error: mailError } = await supabase.functions.invoke("send-contact-email", {
       body: {
         name: parsed.data.name,
         email: parsed.data.email,
@@ -78,8 +78,29 @@ export const Contact = () => {
         message: parsed.data.message,
       },
     });
-    if (mailError) {
-      console.warn("Lead saved, email notification skipped:", mailError.message);
+
+    if (mailError || !mailData?.sent) {
+      try {
+        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name: parsed.data.name,
+            email: parsed.data.email,
+            phone,
+            message: parsed.data.message,
+            _subject: `New Contact Message from ${parsed.data.name} — ASLENIX`,
+            _replyto: parsed.data.email,
+            _template: "table",
+            _captcha: "false",
+          }),
+        });
+      } catch (fallbackErr) {
+        console.warn("Lead saved, fallback email notification skipped:", fallbackErr);
+      }
     }
 
     setLoading(false);

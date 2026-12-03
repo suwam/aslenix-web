@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus, Trash2, Pencil, Quote } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 type Testimonial = {
   id?: string;
@@ -61,6 +62,7 @@ const AdminTestimonials = () => {
       return toast.error(error.message);
     }
     toast.success("Saved");
+    notifyTableUpdated("testimonials");
     setOpen(false); setEditing(empty); load();
   };
 
@@ -68,11 +70,14 @@ const AdminTestimonials = () => {
     if (!confirm("Delete this testimonial?")) return;
     const { error } = await sb.from("testimonials").delete().eq("id", id);
     if (error) return toast.error(error.message);
+    notifyTableUpdated("testimonials");
     toast.success("Deleted"); load();
   };
 
   const toggle = async (id: string, active: boolean) => {
-    await sb.from("testimonials").update({ active }).eq("id", id); load();
+    await sb.from("testimonials").update({ active }).eq("id", id);
+    notifyTableUpdated("testimonials");
+    load();
   };
 
   return (

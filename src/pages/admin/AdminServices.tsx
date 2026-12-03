@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 const AdminServices = () => {
   const [items, setItems] = useState<any[]>([]);
@@ -19,6 +20,7 @@ const AdminServices = () => {
   const toggle = async (id: string, active: boolean) => {
     await supabase.from("services").update({ active }).eq("id", id);
     await logActivity(active ? "Activated service" : "Deactivated service", "service", id);
+    notifyTableUpdated("services");
     load();
   };
 
@@ -27,6 +29,7 @@ const AdminServices = () => {
     const { error } = await supabase.from("services").delete().eq("id", id);
     if (error) return toast.error(error.message);
     await logActivity("Deleted service", "service", id, { title });
+    notifyTableUpdated("services");
     toast.success("Deleted"); load();
   };
 
@@ -61,6 +64,7 @@ const AdminServices = () => {
       if (error) {
         toast.error("Failed to load defaults: " + error.message);
       } else {
+        notifyTableUpdated("services");
         toast.success("Loaded default services!");
         load();
       }

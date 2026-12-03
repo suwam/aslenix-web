@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { toSlug } from "@/lib/utils-slug";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 const empty = {
   title: "", slug: "", icon: "Sparkles", short_description: "", full_description: "",
@@ -59,6 +60,7 @@ const ServiceEditor = () => {
     setSaving(false);
     if (res.error) return toast.error(res.error.message);
     await logActivity(isNew ? "Created service" : "Updated service", "service", res.data?.id, { title: payload.title });
+    notifyTableUpdated("services");
     toast.success("Saved"); nav("/admin/services");
   };
 

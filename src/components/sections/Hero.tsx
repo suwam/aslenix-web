@@ -1,8 +1,10 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Brain, Code2, Database } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { getVideoEmbedUrl, isVideoSource, type HeroSlide } from "@/lib/video";
 import { CinematicVideoShowcase } from "@/components/sections/CinematicVideoShowcase";
+import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { supabase } from "@/integrations/supabase/client";
 import dashboardOne from "@/assets/project-1.webp";
 import dashboardTwo from "@/assets/project-5.webp";
 import dashboardThree from "@/assets/project-6.webp";
@@ -87,20 +89,8 @@ const cacheHomepageData = (data: unknown) => {
 };
 
 const fetchHomepageData = async () => {
-  const url = import.meta.env.VITE_SUPABASE_URL;
-  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return null;
-
-  const response = await fetch(`${url}/rest/v1/homepage_content?select=*&id=eq.1`, {
-    headers: {
-      apikey: key,
-      Authorization: `Bearer ${key}`,
-      Accept: "application/vnd.pgrst.object+json",
-    },
-  });
-
-  if (!response.ok) return null;
-  return response.json();
+  const { data } = await supabase.from("homepage_content").select("*").eq("id", 1).maybeSingle();
+  return data ?? null;
 };
 
 export const Hero = () => {
@@ -112,23 +102,17 @@ export const Hero = () => {
   const [isMuted, setIsMuted] = useState(true);
   const [isPlaying, setIsPlaying] = useState(true);
   const [enhanced, setEnhanced] = useState(false);
-  const [homepageData, setHomepageData] = useState<any>(() => readCachedHomepageData());
-
-  useEffect(() => {
-    let mounted = true;
-
-    fetchHomepageData().then((data) => {
-      if (!mounted) return;
-      setHomepageData(data);
+  const [cachedData] = useState<any>(() => readCachedHomepageData());
+  const liveHomepageData = useSupabaseRealtime<any>(
+    async () => {
+      const data = await fetchHomepageData();
       if (data) cacheHomepageData(data);
-    }).catch(() => {
-      if (mounted) setHomepageData(null);
-    });
-
-    return () => {
-      mounted = false;
-    };
-  }, []);
+      return data;
+    },
+    ["homepage_content"],
+    [],
+  );
+  const homepageData = liveHomepageData !== null ? liveHomepageData : cachedData;
 
   const homepageLoaded = homepageData !== undefined;
   const content = {

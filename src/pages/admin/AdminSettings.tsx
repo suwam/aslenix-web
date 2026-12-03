@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 const AdminSettings = () => {
   const [s, setS] = useState<any>({ social_links: {} });
@@ -35,6 +36,7 @@ const AdminSettings = () => {
     setSaving(false);
     if (error) return toast.error(error.message);
     setS((prev: any) => ({ ...prev, email: trimmedEmail }));
+    notifyTableUpdated("site_settings");
     await logActivity("Updated site settings", "settings", "1");
     toast.success("Saved");
   };

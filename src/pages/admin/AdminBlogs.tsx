@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 const AdminBlogs = () => {
   const [items, setItems] = useState<any[]>([]);
@@ -21,6 +22,7 @@ const AdminBlogs = () => {
     const { error } = await supabase.from("blogs").delete().eq("id", id);
     if (error) return toast.error(error.message);
     await logActivity("Deleted blog", "blog", id, { title });
+    notifyTableUpdated("blogs");
     toast.success("Deleted"); load();
   };
 

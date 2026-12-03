@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { Plus, Trash2, Pencil, Star } from "lucide-react";
 import { toast } from "sonner";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 type Brand = {
   id?: string;
@@ -55,6 +56,7 @@ const AdminBrands = () => {
       ? await sb.from("brands").update(payload).eq("id", editing.id)
       : await sb.from("brands").insert(payload);
     if (error) return toast.error(error.message);
+    notifyTableUpdated("brands");
     toast.success("Saved");
     setOpen(false); setEditing(empty); load();
   };
@@ -63,11 +65,14 @@ const AdminBrands = () => {
     if (!confirm("Delete this brand?")) return;
     const { error } = await sb.from("brands").delete().eq("id", id);
     if (error) return toast.error(error.message);
+    notifyTableUpdated("brands");
     toast.success("Deleted"); load();
   };
 
   const toggle = async (id: string, active: boolean) => {
-    await sb.from("brands").update({ active }).eq("id", id); load();
+    await sb.from("brands").update({ active }).eq("id", id);
+    notifyTableUpdated("brands");
+    load();
   };
 
   const filtered = useMemo(() => {

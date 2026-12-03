@@ -11,6 +11,7 @@ import { toSlug } from "@/lib/utils-slug";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { RichEditor } from "@/components/admin/RichEditor";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 import { Sparkles } from "lucide-react";
 
 const empty = {
@@ -77,6 +78,7 @@ const BlogEditor = () => {
     setSaving(false);
     if (res.error) return toast.error(res.error.message);
     await logActivity(isNew ? "Created blog" : "Updated blog", "blog", res.data?.id, { title: payload.title });
+    notifyTableUpdated("blogs");
     toast.success("Saved"); nav("/admin/blogs");
   };
 

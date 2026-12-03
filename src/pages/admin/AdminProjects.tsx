@@ -7,6 +7,7 @@ import { Plus, Pencil, Trash2, Star, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
 
 const AdminProjects = () => {
   const [items, setItems] = useState<any[]>([]);
@@ -26,6 +27,7 @@ const AdminProjects = () => {
     const { error } = await supabase.from("projects").delete().eq("id", id);
     if (error) return toast.error(error.message);
     await logActivity("Deleted project", "project", id, { title });
+    notifyTableUpdated("projects");
     toast.success("Deleted");
     load();
   };

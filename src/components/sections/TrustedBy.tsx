@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
 const logo = "/logo.png";
 
 type Brand = {
@@ -12,15 +12,19 @@ type Brand = {
 const sb = supabase as any;
 
 export const TrustedBy = () => {
-  const [brands, setBrands] = useState<Brand[]>([]);
-
-  useEffect(() => {
-    sb.from("brands")
-      .select("id,name,logo_url,website_url")
-      .eq("active", true)
-      .order("display_order")
-      .then(({ data }: any) => setBrands((data ?? []) as Brand[]));
-  }, []);
+  const brands =
+    useSupabaseRealtime<Brand[]>(
+      async () => {
+        const { data } = await sb
+          .from("brands")
+          .select("id,name,logo_url,website_url")
+          .eq("active", true)
+          .order("display_order");
+        return (data ?? []) as Brand[];
+      },
+      ["brands"],
+      [],
+    ) ?? [];
 
   // Fallback to ASLENIX logo only when no brands are configured
   const items: Brand[] = brands.length > 0
@@ -62,17 +66,17 @@ export const TrustedBy = () => {
                 src={b.logo_url}
                 alt={b.name}
                 className="max-h-10 sm:max-h-12 w-auto object-contain
-                           opacity-95 saturate-150 contrast-125
+                           opacity-95
                            transition-all duration-500
                            group-hover/logo:scale-105
-                           group-hover/logo:drop-shadow-[0_0_18px_hsl(var(--accent)/0.85)]"
+                           group-hover/logo:drop-shadow-[0_4px_12px_rgba(56,189,248,0.35)]"
                 fetchpriority="high"
                 decoding="async"
               />
             ) : (
               <span
                 className="font-display text-sm sm:text-base font-semibold tracking-tight
-                           bg-brand-gradient bg-clip-text text-transparent transition-all duration-500"
+                           text-slate-900 transition-all duration-500"
               >
                 {b.name}
               </span>
@@ -81,10 +85,9 @@ export const TrustedBy = () => {
             return (
               <div
                 key={`${b.id}-${i}`}
-                className="group/logo relative flex h-16 min-w-40 shrink-0 items-center justify-center overflow-hidden rounded-full border border-foreground/12 bg-[#151120]/75 px-8 shadow-[0_18px_55px_-35px_rgba(255,45,146,0.8)] backdrop-blur-xl transition hover:border-accent/45 hover:bg-foreground/[0.08] sm:min-w-48 sm:px-10"
+                className="group/logo btn-ai-glass flex h-16 min-w-40 shrink-0 items-center justify-center overflow-hidden rounded-full px-8 sm:min-w-48 sm:px-10"
                 title={b.name}
               >
-                <div className="absolute inset-0 bg-brand-gradient opacity-10 transition group-hover/logo:opacity-20" />
                 <div className="relative z-10 flex items-center justify-center">
                 {b.website_url ? (
                   <a href={b.website_url} target="_blank" rel="noreferrer" aria-label={b.name}>

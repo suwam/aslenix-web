@@ -1,12 +1,106 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
-import { services, type Service } from "@/data/services";
+import {
+  Brain, Code2, Cpu, Database, Globe, Layers, Palette, Rocket, Shield,
+  Smartphone, Sparkles, TrendingUp, Workflow, Zap, type LucideIcon,
+} from "lucide-react";
+import { services as defaultServices, type Service } from "@/data/services";
 import { ServiceDetailModal } from "@/components/ServiceDetailModal";
+import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { supabase } from "@/integrations/supabase/client";
+
+const iconMap: Record<string, LucideIcon> = {
+  Code2,
+  Smartphone,
+  Cpu,
+  Palette,
+  Sparkles,
+  TrendingUp,
+  Brain,
+  Workflow,
+  Database,
+  Globe,
+  Rocket,
+  Layers,
+  Shield,
+  Zap,
+};
+
+type DbServiceRow = {
+  id: string;
+  title: string;
+  slug: string;
+  icon: string | null;
+  short_description: string | null;
+  full_description: string | null;
+  deliverables: unknown;
+  technologies: string[] | null;
+  active: boolean;
+  display_order: number | null;
+};
 
 export const Services = () => {
   const [selected, setSelected] = useState<Service | null>(null);
   const [open, setOpen] = useState(false);
+
+  const syncedServices = useSupabaseRealtime<Service[] | null>(
+    async () => {
+      const [{ data: rows, error }, { data: home }] = await Promise.all([
+        supabase.from("services").select("*").order("display_order"),
+        supabase.from("homepage_content").select("featured_service_ids").eq("id", 1).maybeSingle(),
+      ]);
+
+      if (error || !rows || rows.length === 0) {
+        return defaultServices;
+      }
+
+      const featuredIds = new Set<string>(home?.featured_service_ids ?? []);
+      const activeRows = (rows as DbServiceRow[]).filter((row) => row.active);
+
+      const sorted = [...activeRows].sort((a, b) => {
+        const aFeat = featuredIds.has(a.id) ? 0 : 1;
+        const bFeat = featuredIds.has(b.id) ? 0 : 1;
+        if (aFeat !== bFeat) return aFeat - bFeat;
+        return (a.display_order ?? 0) - (b.display_order ?? 0);
+      });
+
+      return sorted.map((row): Service => {
+        const fallback = defaultServices.find(
+          (item) => item.slug === row.slug || item.title.toLowerCase() === row.title.toLowerCase(),
+        );
+        const parts = (row.full_description ?? "")
+          .split(/\n{2,}/)
+          .map((part) => part.trim())
+          .filter(Boolean);
+        const deliverables = Array.isArray(row.deliverables)
+          ? row.deliverables.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+          : [];
+        const technologies = Array.isArray(row.technologies)
+          ? row.technologies.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
+          : [];
+
+        return {
+          slug: row.slug,
+          icon: (row.icon && iconMap[row.icon]) || fallback?.icon || Sparkles,
+          title: row.title,
+          desc: row.short_description?.trim() || fallback?.desc || "",
+          overview: {
+            what: parts[0] || fallback?.overview.what || row.short_description || "",
+            why: parts.slice(1).join("\n\n") || fallback?.overview.why || "Designed and engineered by ASLENIX for measurable business impact.",
+          },
+          deliverables: deliverables.length > 0 ? deliverables : fallback?.deliverables ?? [],
+          technologies: technologies.length > 0 ? technologies : fallback?.technologies ?? [],
+          packages: fallback?.packages ?? [],
+          caseStudies: fallback?.caseStudies ?? [],
+          faqs: fallback?.faqs ?? [],
+        };
+      });
+    },
+    ["services", "homepage_content"],
+    [],
+  );
+
+  const services = syncedServices ?? defaultServices;
 
   const handleOpen = (service: Service) => {
     setSelected(service);

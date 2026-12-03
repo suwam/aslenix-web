@@ -1,30 +1,34 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Quote, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
 import { cn } from "@/lib/utils";
 
 const sb = supabase as any;
 
 export const Testimonials = () => {
-  const [data, setData] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [i, setI] = useState(0);
+  const data = useSupabaseRealtime<any[]>(
+    async () => {
+      const { data, error } = await sb
+        .from("testimonials")
+        .select("*")
+        .eq("active", true)
+        .order("display_order");
+      return !error && data ? data : [];
+    },
+    ["testimonials"],
+    [],
+  );
 
-  useEffect(() => {
-    sb.from("testimonials").select("*").eq("active", true).order("display_order")
-      .then(({ data, error }: any) => {
-        if (!error && data) setData(data);
-        setLoading(false);
-      });
-  }, []);
-
-  if (loading || data.length === 0) return null;
+  if (data === null || data.length === 0) return null;
 
   const testimonials = data;
+  const safeIndex = i % testimonials.length;
   const next = () => setI((p) => (p + 1) % testimonials.length);
   const prev = () => setI((p) => (p - 1 + testimonials.length) % testimonials.length);
-  const t = testimonials[i];
+  const t = testimonials[safeIndex];
 
   return (
     <section id="testimonials" className="py-24 sm:py-32 relative">
@@ -47,7 +51,7 @@ export const Testimonials = () => {
           <Quote className="absolute top-6 left-6 h-10 w-10 text-accent/30" />
           <AnimatePresence mode="wait">
             <motion.div
-              key={i}
+              key={safeIndex}
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
@@ -84,7 +88,7 @@ export const Testimonials = () => {
                   onClick={() => setI(n)}
                   aria-label={`Go to ${n + 1}`}
                   className={`h-1.5 rounded-full transition-all duration-300 ${
-                    n === i ? "w-8 bg-brand-gradient" : "w-1.5 bg-muted"
+                    n === safeIndex ? "w-8 bg-brand-gradient" : "w-1.5 bg-muted"
                   }`}
                 />
               ))}
