@@ -155,7 +155,7 @@ export const FloatingReviewButton = () => {
                     <Button variant="outline" className="w-full rounded-xl" onClick={() => setOpen(false)}>
                       Cancel
                     </Button>
-                    <Button variant="hero" className="w-full rounded-xl border-0" onClick={submit}>
+                    <Button variant="hero" className="w-full rounded-xl" onClick={submit}>
                       Submit Review
                     </Button>
                   </div>

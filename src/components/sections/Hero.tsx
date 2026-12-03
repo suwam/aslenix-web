@@ -264,7 +264,7 @@ export const Hero = () => {
                 asChild
                 variant="hero"
                 size="lg"
-                className="group relative inline-flex h-12 sm:h-13 w-full sm:w-auto items-center justify-center rounded-xl bg-brand-gradient px-7 font-display text-sm sm:text-base font-semibold text-white shadow-[0_8px_24px_-6px_hsl(var(--accent)/0.5)] transition-all duration-300 hover:shadow-[0_12px_32px_-4px_hsl(var(--accent)/0.65)] hover:scale-[1.02] active:scale-[0.98]"
+                className="group inline-flex h-12 sm:h-13 w-full sm:w-auto items-center justify-center rounded-xl px-7 font-display text-sm sm:text-base font-semibold active:scale-[0.98]"
               >
                 <a href={content.ctaPrimaryLink}>
                   <span>{content.ctaPrimaryText}</span>
@@ -275,11 +275,11 @@ export const Hero = () => {
                 asChild
                 variant="glass"
                 size="lg"
-                className="group inline-flex h-12 sm:h-13 w-full sm:w-auto items-center justify-center rounded-xl border border-foreground/15 bg-foreground/[0.04] px-7 font-display text-sm sm:text-base font-semibold text-foreground backdrop-blur-md transition-all duration-300 hover:bg-foreground/[0.08] hover:border-foreground/25 hover:scale-[1.02] active:scale-[0.98]"
+                className="group inline-flex h-12 sm:h-13 w-full sm:w-auto items-center justify-center rounded-xl px-7 font-display text-sm sm:text-base font-semibold active:scale-[0.98]"
               >
                 <a href={content.ctaSecondaryLink}>
                   <span>{content.ctaSecondaryText}</span>
-                  <ArrowUpRight className="ml-2 h-4 w-4 text-muted-foreground transition-all duration-300 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <ArrowUpRight className="ml-2 h-4 w-4 text-slate-600 transition-all duration-300 group-hover:text-slate-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </a>
               </Button>
             </div>

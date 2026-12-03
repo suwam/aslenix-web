@@ -73,7 +73,7 @@ export const Testimonials = () => {
             <button
               aria-label="Previous"
               onClick={prev}
-              className="w-10 h-10 rounded-full glass border border-foreground/10 flex items-center justify-center hover:bg-foreground/5 transition-colors"
+              className="w-10 h-10 rounded-full btn-ai-glass-soft flex items-center justify-center"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -92,7 +92,7 @@ export const Testimonials = () => {
             <button
               aria-label="Next"
               onClick={next}
-              className="w-10 h-10 rounded-full glass border border-foreground/10 flex items-center justify-center hover:bg-foreground/5 transition-colors"
+              className="w-10 h-10 rounded-full btn-ai-glass-soft flex items-center justify-center"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

@@ -208,11 +208,7 @@ export const ServiceDetailModal = ({ service, open, onOpenChange }: Props) => {
                             <div className="flex flex-col gap-3 mt-auto">
                               <Button 
                                 variant={p.highlighted ? "hero" : "outline"} 
-                                className={`w-full h-12 rounded-xl transition-all duration-300 ${
-                                  p.highlighted 
-                                    ? "shadow-[0_8px_20px_-8px_rgba(200,180,255,0.6)] hover:shadow-[0_8px_25px_-5px_rgba(200,180,255,0.8)]" 
-                                    : "border-foreground/10 hover:border-accent/40 hover:bg-accent/5 hover:text-accent"
-                                }`} 
+                                className="w-full h-12 rounded-xl" 
                                 size="lg" 
                                 onClick={scrollToContact}
                               >

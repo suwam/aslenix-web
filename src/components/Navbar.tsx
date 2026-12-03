@@ -68,7 +68,7 @@ export const Navbar = memo(() => {
           <Button 
             asChild 
             variant="hero"
-            className="rounded-full px-7 py-5 font-medium border-0 group relative overflow-hidden"
+            className="rounded-full px-7 py-5 font-medium group relative overflow-hidden"
           >
             <a href="#contact" className="flex items-center">
               {/* Shine effect overlay */}
@@ -116,7 +116,8 @@ export const Navbar = memo(() => {
           <div className="pt-4">
             <Button 
               asChild 
-              className="w-full bg-slate-900 text-white rounded-none py-6 font-serif tracking-wide border-0"
+              variant="hero"
+              className="w-full rounded-full py-6 font-medium tracking-wide"
             >
               <a href="#contact" onClick={() => setOpen(false)}>Let's Talk</a>
             </Button>

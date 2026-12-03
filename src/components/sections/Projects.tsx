@@ -75,8 +75,8 @@ export const Projects = () => {
           <div className="flex flex-wrap gap-2">
             {tabs.map((t) => (
               <button key={t} onClick={() => setActive(t)}
-                className={`px-4 py-2 text-sm font-medium rounded-full border transition-all duration-300 ${
-                  active === t ? "bg-brand-gradient text-foreground border-transparent shadow-[0_0_30px_hsl(var(--accent)/0.4)]" : "glass text-muted-foreground hover:text-foreground border-foreground/5"
+                className={`px-4 py-2 text-sm font-medium rounded-full transition-all duration-300 ${
+                  active === t ? "btn-ai-glass font-semibold" : "btn-ai-glass-soft text-slate-600 hover:text-slate-900"
                 }`}>{t}</button>
             ))}
           </div>

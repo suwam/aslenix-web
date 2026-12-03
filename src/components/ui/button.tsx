@@ -9,14 +9,14 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "btn-ai-glass text-slate-900 font-medium",
         destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline: "border border-foreground/10 bg-background/80 text-foreground hover:bg-foreground/5 hover:border-accent/40 hover:text-foreground shadow-[0_0_18px_-5px_rgba(186,230,253,0.3)]",
-        secondary: "bg-background border border-foreground/10 text-foreground hover:bg-foreground/5 shadow-[0_15px_35px_-20px_rgba(233,213,255,0.4)]",
+        outline: "btn-ai-glass-soft text-slate-900 font-medium",
+        secondary: "btn-ai-glass-soft text-slate-900 font-medium",
         ghost: "hover:bg-foreground/5 hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "relative bg-brand-gradient text-foreground shadow-[0_14px_50px_-16px_rgba(186,230,253,0.6)] hover:shadow-[0_20px_70px_-22px_rgba(233,213,255,0.7)] hover:-translate-y-0.5 hover:scale-[1.02] before:absolute before:inset-0 before:rounded-full before:bg-brand-gradient before:opacity-0 hover:before:opacity-80 before:blur-2xl before:-z-10 before:transition-opacity",
-        glass: "glass border border-foreground/10 text-foreground hover:border-accent/40 hover:bg-foreground/5 hover:shadow-[0_0_30px_-5px_hsl(var(--accent)/0.4)]",
+        hero: "btn-ai-glass text-slate-900 font-semibold",
+        glass: "btn-ai-glass-soft text-slate-900 font-medium",
       },
       size: {
         default: "h-10 px-5 py-2",

@@ -178,7 +178,7 @@ export const Contact = () => {
                   placeholder="Tell us about your project, timeline, and goals..."
                 />
               </div>
-              <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto bg-slate-900 text-white hover:bg-slate-800 rounded-full h-12 px-8 font-medium transition-colors">
+              <Button type="submit" variant="hero" size="lg" disabled={loading} className="w-full sm:w-auto rounded-full h-12 px-8 font-medium">
                 {loading ? "Sending..." : (<>Send Message <Send className="ml-2 h-4 w-4" /></>)}
               </Button>
             </motion.form>
