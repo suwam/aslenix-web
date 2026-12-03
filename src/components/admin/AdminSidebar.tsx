@@ -1,10 +1,10 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, FolderKanban, Sparkles, Newspaper, Inbox,
-  BarChart3, Image as ImageIcon, Search, Bot, FileText,
+  BarChart3, Image as ImageIcon, Search, Bot,
   Settings as SettingsIcon, Activity, LogOut, Home, Layout,
-  Users, Receipt, CheckSquare, Megaphone, Download, Gauge,
-  DollarSign, Calendar as CalIcon, MessageSquare, Sparkle, Workflow, UserCheck, Award, Star
+  Users, Download, Gauge,
+  MessageSquare, Sparkle, Workflow, UserCheck, Award, Star
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent,
@@ -27,15 +27,6 @@ const main = [
   { to: "/admin/services", label: "Services", icon: Sparkles },
   { to: "/admin/blogs", label: "Blogs", icon: Newspaper },
   { to: "/admin/leads", label: "Leads", icon: Inbox },
-];
-
-const business = [
-  { to: "/admin/invoices", label: "Invoices", icon: Receipt },
-  { to: "/admin/finance", label: "Finance", icon: DollarSign },
-  { to: "/admin/tasks", label: "Tasks", icon: CheckSquare },
-  { to: "/admin/calendar", label: "Calendar", icon: CalIcon },
-  { to: "/admin/proposals", label: "Proposals", icon: FileText },
-  { to: "/admin/announcements", label: "Announcements", icon: Megaphone },
 ];
 
 const portal = [
@@ -96,26 +87,6 @@ export const AdminSidebar = () => {
           <SidebarGroupContent>
             <SidebarMenu>
               {main.map((n) => (
-                <SidebarMenuItem key={n.to}>
-                  <SidebarMenuButton asChild>
-                    <NavLink to={n.to} className={linkClass(n.to)}>
-                      <n.icon className="w-4 h-4 shrink-0" />
-                      {!collapsed && <span className="text-sm">{n.label}</span>}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        <SidebarGroup>
-          <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground/60 px-3">
-            Business
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {business.map((n) => (
                 <SidebarMenuItem key={n.to}>
                   <SidebarMenuButton asChild>
                     <NavLink to={n.to} className={linkClass(n.to)}>

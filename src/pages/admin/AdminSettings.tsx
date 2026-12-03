@@ -20,13 +20,21 @@ const AdminSettings = () => {
 
   const save = async () => {
     setSaving(true);
-    const { error } = await supabase.from("site_settings").update({
-      company_name: s.company_name, logo_url: s.logo_url, email: s.email,
-      phone: s.phone, website: s.website, address: s.address,
-      social_links: s.social_links, footer_text: s.footer_text,
-    }).eq("id", 1);
+    const trimmedEmail = typeof s.email === "string" ? s.email.trim() : s.email;
+    const { error } = await supabase.from("site_settings").upsert({
+      id: 1,
+      company_name: s.company_name,
+      logo_url: s.logo_url,
+      email: trimmedEmail,
+      phone: s.phone,
+      website: s.website,
+      address: s.address,
+      social_links: s.social_links,
+      footer_text: s.footer_text,
+    });
     setSaving(false);
     if (error) return toast.error(error.message);
+    setS((prev: any) => ({ ...prev, email: trimmedEmail }));
     await logActivity("Updated site settings", "settings", "1");
     toast.success("Saved");
   };

@@ -1,7 +1,6 @@
 import { Logo } from "./Logo";
-import { Facebook, Github, Globe, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
-import { supabase } from "@/integrations/supabase/client";
+import { Facebook, Github, Instagram, Linkedin, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { normalizeExternalUrl, useSiteSettings } from "@/hooks/useSiteSettings";
 
 const cols = [
   {
@@ -37,27 +36,10 @@ interface FooterProps {
 }
 
 export const Footer = ({ onOpenPrivacy, onOpenTerms }: FooterProps) => {
-  const settings = useSupabaseRealtime<any>(
-    async () => {
-      const { data } = await supabase.from("site_settings").select("social_links").eq("id", 1).maybeSingle();
-      return data ?? null;
-    },
-    ["site_settings"],
-    [],
-  );
+  const { settings, email, emailHref, phone, phoneHref, address, hasCustomAddress, socialLinks } = useSiteSettings();
 
-  const socialLinks =
-    settings?.social_links && typeof settings.social_links === "object" && !Array.isArray(settings.social_links)
-      ? settings.social_links as Record<string, string>
-      : {};
-  const normalizeUrl = (url?: string | null) => {
-    const trimmed = url?.trim();
-    if (!trimmed) return "";
-    if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
-    return `https://${trimmed}`;
-  };
   const socials = socialDefinitions
-    .map((social) => ({ ...social, href: normalizeUrl(socialLinks[social.key]) || social.fallback }))
+    .map((social) => ({ ...social, href: normalizeExternalUrl(socialLinks[social.key]) || social.fallback }))
     .filter((social) => social.href);
 
   return (
@@ -87,22 +69,22 @@ export const Footer = ({ onOpenPrivacy, onOpenTerms }: FooterProps) => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-foreground/10 pt-6">
-              <a href="mailto:info.aslenix.np@gmail.com" className="group flex items-start gap-3 p-3 rounded-xl border border-foreground/5 bg-foreground/[0.015] hover:border-accent/30 hover:bg-foreground/[0.04] hover:shadow-[0_8px_30px_-12px_hsl(var(--accent)/0.2)] transition-all duration-300">
+              <a href={emailHref} className="group flex items-start gap-3 p-3 rounded-xl border border-foreground/5 bg-foreground/[0.015] hover:border-accent/30 hover:bg-foreground/[0.04] hover:shadow-[0_8px_30px_-12px_hsl(var(--accent)/0.2)] transition-all duration-300">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground/5 text-muted-foreground group-hover:bg-brand-gradient group-hover:text-foreground transition-all duration-300 shadow-sm">
                   <Mail className="h-4 w-4" />
                 </div>
-                <div className="flex flex-col pt-0">
+                <div className="flex flex-col pt-0 min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground group-hover:text-accent transition-colors">Email</span>
-                  <span className="text-xs font-medium text-foreground/90 mt-0.5">info.aslenix.np@gmail.com</span>
+                  <span className="text-xs font-medium text-foreground/90 mt-0.5 break-all">{email}</span>
                 </div>
               </a>
-              <a href="tel:+9779709043147" className="group flex items-start gap-3 p-3 rounded-xl border border-foreground/5 bg-foreground/[0.015] hover:border-accent/30 hover:bg-foreground/[0.04] hover:shadow-[0_8px_30px_-12px_hsl(var(--accent)/0.2)] transition-all duration-300">
+              <a href={phoneHref} className="group flex items-start gap-3 p-3 rounded-xl border border-foreground/5 bg-foreground/[0.015] hover:border-accent/30 hover:bg-foreground/[0.04] hover:shadow-[0_8px_30px_-12px_hsl(var(--accent)/0.2)] transition-all duration-300">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground/5 text-muted-foreground group-hover:bg-brand-gradient group-hover:text-foreground transition-all duration-300 shadow-sm">
                   <Phone className="h-4 w-4" />
                 </div>
                 <div className="flex flex-col pt-0">
                   <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground group-hover:text-accent transition-colors">Call Us</span>
-                  <span className="text-xs font-medium text-foreground/90 mt-0.5">+977 9709043147</span>
+                  <span className="text-xs font-medium text-foreground/90 mt-0.5">{phone}</span>
                 </div>
               </a>
               <div className="group flex items-start gap-3 p-3 rounded-xl border border-foreground/5 bg-foreground/[0.015] hover:border-accent/30 hover:bg-foreground/[0.04] hover:shadow-[0_8px_30px_-12px_hsl(var(--accent)/0.2)] transition-all duration-300">
@@ -111,7 +93,9 @@ export const Footer = ({ onOpenPrivacy, onOpenTerms }: FooterProps) => {
                 </div>
                 <div className="flex flex-col pt-0">
                   <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground group-hover:text-accent transition-colors">Office</span>
-                  <span className="text-xs font-medium text-foreground/90 mt-0.5 leading-snug">Buddhanagar,<br/>Kathmandu</span>
+                  <span className="text-xs font-medium text-foreground/90 mt-0.5 leading-snug">
+                    {hasCustomAddress ? address : <>Buddhanagar,<br/>Kathmandu</>}
+                  </span>
                 </div>
               </div>
               <a href="https://wa.me/message/JIZWD7OFCQVWK1" target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3 p-3 rounded-xl border border-foreground/5 bg-foreground/[0.015] hover:border-[#25D366]/30 hover:bg-[#25D366]/5 hover:shadow-[0_8px_30px_-12px_rgba(37,211,102,0.2)] transition-all duration-300">

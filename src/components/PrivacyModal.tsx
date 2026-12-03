@@ -1,6 +1,7 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 interface PrivacyModalProps {
   open: boolean;
@@ -32,13 +33,20 @@ const content = [
     title: "User Rights",
     text: "You can request access, correction, or deletion of your personal data, and opt out of marketing communications to maintain control over your information.",
   },
-  {
-    title: "Contact",
-    text: "For questions about this policy, email info.aslenix.np@gmail.com and our team will respond with clarity and care.",
-  },
 ];
 
 export const PrivacyModal = ({ open, onClose }: PrivacyModalProps) => {
+  const { email } = useSiteSettings();
+  const sections = React.useMemo(
+    () => [
+      ...content,
+      {
+        title: "Contact",
+        text: `For questions about this policy, email ${email} and our team will respond with clarity and care.`,
+      },
+    ],
+    [email],
+  );
   const handleOverlayClick = (event: React.MouseEvent<HTMLDivElement>) => {
     if (event.target === event.currentTarget) {
       onClose();
@@ -111,7 +119,7 @@ export const PrivacyModal = ({ open, onClose }: PrivacyModalProps) => {
               </div>
 
               <div className="modal-scroll relative mt-6 h-[calc(85vh-170px)] overflow-y-auto pr-3 text-sm leading-7 text-foreground/80">
-                {content.map((section) => (
+                {sections.map((section) => (
                   <section key={section.title} className="space-y-4 scroll-mt-8">
                     <h3 className="text-xl font-semibold text-gradient">{section.title}</h3>
                     <p>{section.text}</p>

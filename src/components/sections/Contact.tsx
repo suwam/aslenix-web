@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { normalizeExternalUrl, useSiteSettings } from "@/hooks/useSiteSettings";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(100),
@@ -18,12 +18,12 @@ const schema = z.object({
   message: z.string().trim().min(10, "Message must be at least 10 characters").max(1000),
 });
 
-const contactInfo = [
-  { icon: Mail, label: "Email", value: "info.aslenix.np@gmail.com", href: "mailto:info.aslenix.np@gmail.com" },
-  { icon: Phone, label: "Phone", value: "+977 9709043147", href: "tel:+9779709043147" },
-  { icon: Globe, label: "Website", value: "www.aslenix.tech", href: "https://www.aslenix.tech" },
-  { icon: MessageCircle, label: "WhatsApp", value: "Message us", href: "https://wa.me/message/JIZWD7OFCQVWK1" },
-];
+
+
+
+
+
+
 
 const socialDefinitions = [
   { icon: Facebook, key: "facebook", label: "Facebook" },
@@ -36,27 +36,17 @@ const socialDefinitions = [
 export const Contact = () => {
   const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
   const [loading, setLoading] = useState(false);
-  const settings = useSupabaseRealtime<any>(
-    async () => {
-      const { data } = await supabase.from("site_settings").select("social_links").eq("id", 1).maybeSingle();
-      return data ?? null;
-    },
-    ["site_settings"],
-    [],
-  );
+  const { settings, email, emailHref, phone, phoneHref, website, websiteHref, socialLinks } = useSiteSettings();
 
-  const socialLinks =
-    settings?.social_links && typeof settings.social_links === "object" && !Array.isArray(settings.social_links)
-      ? settings.social_links as Record<string, string>
-      : {};
-  const normalizeUrl = (url?: string | null) => {
-    const trimmed = url?.trim();
-    if (!trimmed) return "";
-    if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
-    return `https://${trimmed}`;
-  };
+  const contactInfo = [
+    { icon: Mail, label: "Email", value: email, href: emailHref },
+    { icon: Phone, label: "Phone", value: phone, href: phoneHref },
+    { icon: Globe, label: "Website", value: website, href: websiteHref },
+    { icon: MessageCircle, label: "WhatsApp", value: "Message us", href: "https://wa.me/message/JIZWD7OFCQVWK1" },
+  ];
+
   const socials = socialDefinitions
-    .map((social) => ({ ...social, href: normalizeUrl(socialLinks[social.key]) }))
+    .map((social) => ({ ...social, href: normalizeExternalUrl(socialLinks[social.key]) }))
     .filter((social) => social.href);
 
   const submit = async (e: React.FormEvent) => {

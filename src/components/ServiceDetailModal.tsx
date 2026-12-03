@@ -6,6 +6,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { processSteps, type Service, PRICING_DISCLAIMER, PRICING_CTA } from "@/data/services";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 type Props = {
   service: Service | null;
@@ -19,6 +20,7 @@ const sectionFade = {
 };
 
 export const ServiceDetailModal = ({ service, open, onOpenChange }: Props) => {
+  const { emailHref } = useSiteSettings();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-5xl w-[95vw] max-h-[92vh] overflow-y-auto p-0 bg-card/95 backdrop-blur-2xl border-foreground/10 [&>button]:hidden">
@@ -323,7 +325,7 @@ export const ServiceDetailModal = ({ service, open, onOpenChange }: Props) => {
                             WhatsApp
                           </a>
                           <a
-                            href={`mailto:info.aslenix.np@gmail.com?subject=${encodeURIComponent(`Inquiry: ${service.title}`)}`}
+                            href={`${emailHref}?subject=${encodeURIComponent(`Inquiry: ${service.title}`)}`}
                             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass border border-foreground/10 hover:border-accent/50 text-sm font-medium transition-colors"
                           >
                             <Mail className="h-4 w-4 text-accent" />
