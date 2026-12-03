@@ -59,10 +59,10 @@ export const Footer = ({ onOpenPrivacy, onOpenTerms }: FooterProps) => {
                 mobile applications, artificial intelligence products, and brand innovations.
               </p>
               
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-emerald-300 shadow-[0_0_24px_-14px_rgba(52,211,153,0.9)] transition-all hover:bg-emerald-400/15">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-black shadow-[0_0_24px_-14px_rgba(52,211,153,0.9)] transition-all hover:bg-emerald-400/15">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-60" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-300" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                 </span>
                 Available for New Projects
               </div>

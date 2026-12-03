@@ -64,8 +64,25 @@ export const Contact = () => {
       phone, message: parsed.data.message,
       source: "website",
     });
+    if (error) {
+      setLoading(false);
+      toast.error("Couldn't send your message. Please try again.");
+      return;
+    }
+
+    const { error: mailError } = await supabase.functions.invoke("send-contact-email", {
+      body: {
+        name: parsed.data.name,
+        email: parsed.data.email,
+        phone,
+        message: parsed.data.message,
+      },
+    });
+    if (mailError) {
+      console.warn("Lead saved, email notification skipped:", mailError.message);
+    }
+
     setLoading(false);
-    if (error) { toast.error("Couldn't send your message. Please try again."); return; }
     toast.success("Message sent! We'll be in touch within 24 hours.");
     setForm({ name: "", email: "", phone: "", message: "" });
   };
