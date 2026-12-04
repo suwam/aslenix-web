@@ -77,10 +77,10 @@ const AdminDashboard = () => {
       </>
     }>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <StatCard label="Projects" value={loading ? "..." : stats.projects} icon={FolderKanban} accent="blue" />
-        <StatCard label="Services" value={loading ? "..." : stats.services} icon={Sparkles} accent="magenta" />
-        <StatCard label="Blogs" value={loading ? "..." : stats.blogs} icon={Newspaper} accent="pink" />
-        <StatCard label="Leads" value={loading ? "..." : stats.leads} icon={Inbox} hint={loading ? "" : `${stats.unreadLeads} unread`} accent="magenta" />
+        <StatCard label="Projects" value={loading ? "..." : stats.projects} icon={FolderKanban} />
+        <StatCard label="Services" value={loading ? "..." : stats.services} icon={Sparkles} />
+        <StatCard label="Blogs" value={loading ? "..." : stats.blogs} icon={Newspaper} />
+        <StatCard label="Leads" value={loading ? "..." : stats.leads} icon={Inbox} hint={loading ? "" : `${stats.unreadLeads} unread`} />
       </div>
 
       <div className="mb-8 rounded-3xl border border-foreground/10 bg-background/80 p-6 shadow-[0_40px_100px_-40px_rgba(0,0,0,0.7)]">

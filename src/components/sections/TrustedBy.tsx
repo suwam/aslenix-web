@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 const logo = "/logo.png";
 
 type Brand = {
@@ -13,7 +13,7 @@ const sb = supabase as any;
 
 export const TrustedBy = () => {
   const brands =
-    useSupabaseRealtime<Brand[]>(
+    useTableData<Brand[]>(
       async () => {
         const { data } = await sb
           .from("brands")
@@ -70,7 +70,7 @@ export const TrustedBy = () => {
                            transition-all duration-500
                            group-hover/logo:scale-105
                            group-hover/logo:drop-shadow-[0_4px_12px_rgba(56,189,248,0.35)]"
-                fetchpriority="high"
+                fetchPriority="high"
                 decoding="async"
               />
             ) : (

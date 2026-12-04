@@ -1,4 +1,4 @@
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { supabase } from "@/integrations/supabase/client";
 
 export const DEFAULT_SITE_EMAIL = "info.aslenix.np@gmail.com";
@@ -27,7 +27,7 @@ export const normalizeExternalUrl = (url?: string | null) => {
 
 /** Subscribe to public site_settings row (id = 1) with safe fallback defaults. */
 export function useSiteSettings() {
-  const settings = useSupabaseRealtime<SiteSettingsData | null>(
+  const settings = useTableData<SiteSettingsData | null>(
     async () => {
       const { data } = await supabase
         .from("site_settings")

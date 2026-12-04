@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { logActivity } from "@/lib/activity";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 const AdminBlogs = () => {
   const [items, setItems] = useState<any[]>([]);

@@ -1142,6 +1142,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aslenix_public_portfolio: {
+        Args: never
+        Returns: Pick<
+          Database["public"]["Tables"]["projects"]["Row"],
+          "id" | "title" | "short_description" | "full_description" |
+          "cover_image" | "gallery" | "category" | "technologies" |
+          "project_url" | "client_name" | "completion_date"
+        >[]
+      }
       current_client_id: { Args: never; Returns: string }
       has_role: {
         Args: {

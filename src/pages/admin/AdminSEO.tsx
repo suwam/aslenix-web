@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Plus, Save, Trash2, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 const DEFAULT_PAGES = ["home", "about", "services", "projects", "blog", "contact"];
 

@@ -3,28 +3,26 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { z } from "zod";
 import { Eye, EyeOff, Loader2, Lock, LogIn, Mail, ShieldCheck } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
-import { ADMIN_EMAIL } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
-import { toast } from "@/hooks/use-toast";
 
 const schema = z.object({
   email: z.string().trim().email("Invalid email address").max(255),
-  password: z.string().min(8, "Password must be at least 8 characters").max(128),
+  password: z.string().min(1, "Enter your password").max(72),
 });
 
 const AdminLogin = () => {
   const navigate = useNavigate();
-  const { isAdmin, loading } = useAuth();
+  const { signIn, isAdmin, loading, adminCheckFailed } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const message = error ?? (adminCheckFailed ? "Could not check your admin session. Try signing in again." : null);
 
   useEffect(() => {
     if (!loading && isAdmin) navigate("/admin/dashboard", { replace: true });
@@ -40,27 +38,14 @@ const AdminLogin = () => {
       return;
     }
 
-    if (parsed.data.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-      setError("Access denied. This portal is restricted to authorized administrators only.");
-      return;
-    }
-
     setSubmitting(true);
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: parsed.data.email,
-      password: parsed.data.password,
-    });
-    setSubmitting(false);
-
-    if (signInError) {
-      setError(signInError.message === "Invalid login credentials"
-        ? "Invalid email or password."
-        : signInError.message);
-      return;
+    try {
+      await signIn(parsed.data.email, parsed.data.password);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Admin sign-in failed.");
+    } finally {
+      setSubmitting(false);
     }
-
-    toast({ title: "Welcome back, Admin", description: "Redirecting to dashboard..." });
-    navigate("/admin/dashboard", { replace: true });
   };
 
   return (
@@ -144,13 +129,14 @@ const AdminLogin = () => {
               </div>
             </div>
 
-            {error && (
+            {message && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-lg p-3"
               >
-                {error}
+                {message}
               </motion.div>
             )}
 
@@ -159,9 +145,9 @@ const AdminLogin = () => {
               variant="hero"
               size="lg"
               className="w-full"
-              disabled={submitting}
+              disabled={submitting || loading}
             >
-              {submitting ? (
+              {submitting || loading ? (
                 <><Loader2 className="w-4 h-4 animate-spin" /> Signing in...</>
               ) : (
                 <><LogIn className="w-4 h-4" /> Sign In</>

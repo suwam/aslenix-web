@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { services as defaultServices, type Service } from "@/data/services";
 import { ServiceDetailModal } from "@/components/ServiceDetailModal";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { supabase } from "@/integrations/supabase/client";
 
 const iconMap: Record<string, LucideIcon> = {
@@ -43,7 +43,7 @@ export const Services = () => {
   const [selected, setSelected] = useState<Service | null>(null);
   const [open, setOpen] = useState(false);
 
-  const syncedServices = useSupabaseRealtime<Service[] | null>(
+  const syncedServices = useTableData<Service[] | null>(
     async () => {
       const [{ data: rows, error }, { data: home }] = await Promise.all([
         supabase.from("services").select("*").order("display_order"),

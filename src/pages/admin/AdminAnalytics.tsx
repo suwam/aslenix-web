@@ -58,10 +58,10 @@ const AdminAnalytics = () => {
   return (
     <AdminShell title="Analytics">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Leads (30d)" value={leads.length} icon={Inbox} accent="magenta" />
-        <StatCard label="Blog views" value={totalViews} icon={Eye} accent="pink" />
-        <StatCard label="Projects" value={projects.length} icon={FolderKanban} accent="blue" />
-        <StatCard label="Services live" value={services.filter((s) => s.active).length} icon={Newspaper} accent="magenta" />
+        <StatCard label="Leads (30d)" value={leads.length} icon={Inbox} />
+        <StatCard label="Blog views" value={totalViews} icon={Eye} />
+        <StatCard label="Projects" value={projects.length} icon={FolderKanban} />
+        <StatCard label="Services live" value={services.filter((s) => s.active).length} icon={Newspaper} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">

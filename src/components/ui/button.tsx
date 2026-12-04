@@ -44,7 +44,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 
     const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
       if (!onClick) return;
-      const result = onClick(e);
+      const result: unknown = onClick(e);
       if (result instanceof Promise) {
         setIsLoading(true);
         try {

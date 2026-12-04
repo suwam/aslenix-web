@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { logActivity } from "@/lib/activity";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 const AdminSettings = () => {
   const [s, setS] = useState<any>({ social_links: {} });

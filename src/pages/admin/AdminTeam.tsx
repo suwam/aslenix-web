@@ -10,7 +10,7 @@ import { MediaPicker } from "@/components/admin/MediaPicker";
 import { Plus, Pencil, Trash2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 type TeamMember = {
   id?: string;

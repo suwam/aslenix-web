@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus, Trash2, Pencil, Quote } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 type Testimonial = {
   id?: string;

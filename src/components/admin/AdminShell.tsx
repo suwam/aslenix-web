@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode } from "react";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { AdminSidebar } from "./AdminSidebar";
 import { Bell, Search } from "lucide-react";
@@ -10,31 +10,23 @@ import {
   DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTableData } from "@/hooks/useTableData";
 
 export const AdminShell = ({ children, title, actions }: { children: ReactNode; title?: string; actions?: ReactNode }) => {
-  const [unread, setUnread] = useState(0);
-  const [recentLeads, setRecentLeads] = useState<{ id: string; name: string; email: string; created_at: string }[]>([]);
   const { user } = useAuth();
 
-  const loadUnread = async () => {
-    const { data, count } = await supabase
+  const inbox = useTableData(async () => {
+    const { data, count, error } = await supabase
       .from("leads")
       .select("id,name,email,created_at", { count: "exact" })
       .eq("is_read", false)
       .order("created_at", { ascending: false })
       .limit(5);
-    setUnread(count ?? 0);
-    setRecentLeads(data ?? []);
-  };
-
-  useEffect(() => {
-    loadUnread();
-    const channel = supabase
-      .channel("admin-leads")
-      .on("postgres_changes", { event: "*", schema: "public", table: "leads" }, () => loadUnread())
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, []);
+    if (error) throw error;
+    return { unread: count ?? 0, leads: data ?? [] };
+  }, ["leads"], [], 30_000);
+  const unread = inbox?.unread ?? 0;
+  const recentLeads = inbox?.leads ?? [];
 
   return (
     <SidebarProvider>

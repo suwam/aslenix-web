@@ -1,4 +1,4 @@
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { motion } from "framer-motion";
 import { ArrowRight, Calendar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,7 +8,7 @@ type Post = { id: string; title: string; excerpt: string | null; category: strin
 const gradients = ["from-secondary/30 to-accent/30", "from-accent/30 to-primary/30", "from-primary/30 to-secondary/30"];
 
 export const Blog = () => {
-  const posts = useSupabaseRealtime<Post[]>(
+  const posts = useTableData<Post[]>(
     async () => {
       const { data } = await supabase.from("blogs").select("id,title,excerpt,category,published_at,featured_image")
         .eq("published", true)

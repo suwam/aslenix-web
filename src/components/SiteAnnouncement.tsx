@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { X, Megaphone } from "lucide-react";
 
 const AnnouncementPopup = lazy(() =>
@@ -28,7 +28,7 @@ export const SiteAnnouncement = () => {
     return () => window.clearTimeout(timeout);
   }, []);
 
-  const announcements = useSupabaseRealtime<Ann[]>(
+  const announcements = useTableData<Ann[]>(
     async () => {
       if (!enabled) return [];
       const { data } = await supabase.from("announcements").select("id,message,type,link,link_text,poster_url,dismissible,active")

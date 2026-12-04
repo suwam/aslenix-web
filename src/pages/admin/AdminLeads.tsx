@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Mail, Phone, Trash2, CheckCircle2, Circle } from "lucide-react";
 import { toast } from "sonner";
@@ -8,30 +9,53 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatDistanceToNow } from "date-fns";
 import { logActivity } from "@/lib/activity";
+import { notifyTableUpdated } from "@/hooks/useTableData";
+
+type Lead = Database["public"]["Tables"]["leads"]["Row"];
+type LeadUpdate = Partial<Pick<Lead, "is_read" | "status">>;
 
 const AdminLeads = () => {
-  const [items, setItems] = useState<any[]>([]);
+  const [items, setItems] = useState<Lead[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const load = async () => {
-    const { data } = await supabase.from("leads").select("*").order("created_at", { ascending: false });
-    setItems(data ?? []);
+    const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false });
+    setLoadError(error?.message ?? null);
+    if (!error) setItems(data ?? []);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void load();
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
-  const update = async (id: string, patch: any) => {
-    await supabase.from("leads").update(patch).eq("id", id);
-    load();
+  const update = async (id: string, patch: LeadUpdate) => {
+    const { error } = await supabase.from("leads").update(patch).eq("id", id).select("id").single();
+    if (error) return toast.error(error.message);
+    notifyTableUpdated("leads");
+    await load();
   };
   const remove = async (id: string) => {
     if (!confirm("Delete lead?")) return;
-    await supabase.from("leads").delete().eq("id", id);
+    const { error } = await supabase.from("leads").delete().eq("id", id).select("id").single();
+    if (error) return toast.error(error.message);
+    notifyTableUpdated("leads");
     await logActivity("Deleted lead", "lead", id);
-    toast.success("Deleted"); load();
+    toast.success("Deleted");
+    await load();
   };
 
   return (
     <AdminShell title="Leads & Notifications">
       <div className="space-y-4">
-        {items.length === 0 ? (
+        {loadError ? (
+          <p role="alert" className="rounded-2xl border border-destructive/30 p-4 text-destructive">
+            Could not load enquiries. {loadError}
+          </p>
+        ) : items === null ? (
+          <p role="status" className="p-4 text-muted-foreground">Loading enquiries…</p>
+        ) : items.length === 0 ? (
           <div className="flex flex-col items-center justify-center gradient-border glass rounded-3xl p-16 text-center text-muted-foreground shadow-[0_8px_30px_-12px_rgba(0,0,0,0.1)]">
             <div className="w-16 h-16 rounded-full bg-foreground/5 flex items-center justify-center mb-4">
               <Mail className="w-8 h-8 opacity-50" />
@@ -83,7 +107,7 @@ const AdminLeads = () => {
                 </div>
               </div>
               <div className="flex items-center gap-3 opacity-80 group-hover:opacity-100 transition-opacity">
-                <Select value={l.status} onValueChange={(v) => update(l.id, { status: v })}>
+                <Select value={l.status} onValueChange={(status: Lead["status"]) => update(l.id, { status })}>
                   <SelectTrigger className="w-36 h-10 rounded-xl bg-foreground/[0.03] border-transparent hover:bg-foreground/[0.05] transition-colors"><SelectValue /></SelectTrigger>
                   <SelectContent className="rounded-xl border-foreground/10">
                     <SelectItem value="new" className="rounded-lg">New</SelectItem>

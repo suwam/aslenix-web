@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Target, Eye, Heart, Users } from "lucide-react";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { supabase } from "@/integrations/supabase/client";
 
 type TeamMember = {
@@ -32,7 +32,7 @@ const pillars = [
 ];
 
 export const About = () => {
-  const team = useSupabaseRealtime<TeamMember[]>(
+  const team = useTableData<TeamMember[]>(
     async () => {
       const { data } = await supabase
         .from("team_members")

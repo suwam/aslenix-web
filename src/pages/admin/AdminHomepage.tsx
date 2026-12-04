@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { supabase } from "@/integrations/supabase/client";
+import { MEDIA_UPLOAD_LIMITS, VIDEO_FILES, uploadMedia } from "@/lib/media-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,7 +11,7 @@ import { ArrowDown, ArrowUp, Film, ImageIcon, Plus, Save, Trash2, Upload } from 
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
 import { getVideoEmbedUrl, isVideoSource, type HeroSlide } from "@/lib/video";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 const normalizeSlides = (value: unknown): HeroSlide[] => {
   if (!Array.isArray(value)) return [];
@@ -30,43 +31,29 @@ const normalizeSlides = (value: unknown): HeroSlide[] => {
 const VideoSlideEditor = ({
   slide,
   onChange,
+  onUploadStateChange,
 }: {
   slide: HeroSlide;
   onChange: (patch: Partial<HeroSlide>) => void;
+  onUploadStateChange: (active: boolean) => void;
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
+  const uploading = progress !== null;
   const embedUrl = getVideoEmbedUrl(slide.src);
 
   const handleUpload = async (file: File) => {
-    if (file.size > 200 * 1024 * 1024) {
-      toast.error("Video file is too large (max 200MB). Consider using YouTube/Vimeo or compressing the file.");
-      return;
-    }
-    setUploading(true);
+    setProgress(0);
+    onUploadStateChange(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      const path = `${user?.id ?? "anon"}/videos/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const { error } = await supabase.storage.from("media").upload(path, file, {
-        contentType: file.type || "video/mp4",
-        upsert: false,
-      });
-      if (error) throw error;
-      const { data: pub } = supabase.storage.from("media").getPublicUrl(path);
-      await supabase.from("media_library").insert({
-        file_name: file.name,
-        storage_path: path,
-        public_url: pub.publicUrl,
-        mime_type: file.type || "video/mp4",
-        size_bytes: file.size,
-        uploaded_by: user?.id,
-      });
-      onChange({ src: pub.publicUrl, type: "video" });
-      toast.success("Video uploaded successfully!");
-    } catch (e: any) {
-      toast.error(e.message || "Failed to upload video");
+      const uploaded = await uploadMedia(file, "video", setProgress);
+      onChange({ src: uploaded.public_url, type: "video" });
+      toast.success("Video uploaded");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Video upload failed");
     } finally {
-      setUploading(false);
+      setProgress(null);
+      onUploadStateChange(false);
     }
   };
 
@@ -77,11 +64,12 @@ const VideoSlideEditor = ({
         <div className="flex gap-2 mt-1">
           <Input
             value={slide.src}
+            disabled={uploading}
             onChange={(e) => onChange({ src: e.target.value, type: "video" })}
             placeholder="Paste direct .mp4/.webm URL, or YouTube / Vimeo / Loom link"
           />
           {slide.src && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ src: "" })}>
+            <Button type="button" variant="ghost" size="sm" disabled={uploading} onClick={() => onChange({ src: "" })}>
               Clear
             </Button>
           )}
@@ -100,13 +88,13 @@ const VideoSlideEditor = ({
           onClick={() => fileRef.current?.click()}
         >
           <Upload className="w-3.5 h-3.5 mr-1.5" />
-          {uploading ? "Uploading video..." : "Upload Video File"}
+          {progress === 100 ? "Saving video…" : uploading ? `Uploading ${progress}%` : "Upload Video File"}
         </Button>
-        <span className="text-xs text-muted-foreground">MP4, WebM, MOV up to 200MB</span>
+        <span className="text-xs text-muted-foreground">MP4, WebM, MOV up to {MEDIA_UPLOAD_LIMITS.video.label}</span>
         <input
           ref={fileRef}
           type="file"
-          accept="video/mp4,video/webm,video/quicktime,video/*"
+          accept={VIDEO_FILES}
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -167,6 +155,7 @@ const AdminHomepage = () => {
     hero_slides: [],
     featured_service_ids: [], featured_project_ids: [],
   });
+  const [uploads, setUploads] = useState(0);
   const [services, setServices] = useState<any[]>([]);
   const [projects, setProjects] = useState<any[]>([]);
 
@@ -182,6 +171,10 @@ const AdminHomepage = () => {
       setProjects(p.data ?? []);
     })();
   }, []);
+
+  const handleUploadState = (active: boolean) => {
+    setUploads((count) => count + (active ? 1 : -1));
+  };
 
   const toggle = (key: "featured_service_ids" | "featured_project_ids", id: string) => {
     setRow((r: any) => {
@@ -247,7 +240,7 @@ const AdminHomepage = () => {
 
   return (
     <AdminShell title="Homepage Builder" actions={
-      <Button onClick={save} variant="hero" size="sm"><Save className="w-3.5 h-3.5" /> Save</Button>
+      <Button onClick={save} disabled={uploads > 0} variant="hero" size="sm"><Save className="w-3.5 h-3.5" /> Save</Button>
     }>
       <div className="space-y-6">
         <div className="gradient-border glass rounded-2xl p-6 space-y-4">
@@ -303,6 +296,7 @@ const AdminHomepage = () => {
                         <div className="inline-flex rounded-lg border border-foreground/10 p-0.5 bg-foreground/[0.04]">
                           <button
                             type="button"
+                            disabled={uploads > 0}
                             onClick={() => updateSlide(index, { type: "image" })}
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium transition ${
                               !isVid ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
@@ -312,6 +306,7 @@ const AdminHomepage = () => {
                           </button>
                           <button
                             type="button"
+                            disabled={uploads > 0}
                             onClick={() => updateSlide(index, { type: "video" })}
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium transition ${
                               isVid ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
@@ -322,15 +317,16 @@ const AdminHomepage = () => {
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Button type="button" variant="ghost" size="icon" disabled={index === 0} onClick={() => moveSlide(index, -1)} aria-label="Move slide up"><ArrowUp className="h-4 w-4" /></Button>
-                        <Button type="button" variant="ghost" size="icon" disabled={index === normalizeSlides(row.hero_slides).length - 1} onClick={() => moveSlide(index, 1)} aria-label="Move slide down"><ArrowDown className="h-4 w-4" /></Button>
-                        <Button type="button" variant="ghost" size="icon" onClick={() => deleteSlide(index)} aria-label="Delete slide"><Trash2 className="h-4 w-4 text-destructive" /></Button>
+                        <Button type="button" variant="ghost" size="icon" disabled={uploads > 0 || index === 0} onClick={() => moveSlide(index, -1)} aria-label="Move slide up"><ArrowUp className="h-4 w-4" /></Button>
+                        <Button type="button" variant="ghost" size="icon" disabled={uploads > 0 || index === normalizeSlides(row.hero_slides).length - 1} onClick={() => moveSlide(index, 1)} aria-label="Move slide down"><ArrowDown className="h-4 w-4" /></Button>
+                        <Button type="button" variant="ghost" size="icon" disabled={uploads > 0} onClick={() => deleteSlide(index)} aria-label="Delete slide"><Trash2 className="h-4 w-4 text-destructive" /></Button>
                       </div>
                     </div>
 
                     {isVid ? (
                       <VideoSlideEditor
                         slide={slide}
+                        onUploadStateChange={handleUploadState}
                         onChange={(patch) => updateSlide(index, patch)}
                       />
                     ) : (
@@ -339,6 +335,7 @@ const AdminHomepage = () => {
                           label="Dashboard image"
                           value={slide.src}
                           cropAspect={16 / 10.5}
+                          onUploadStateChange={handleUploadState}
                           onChange={(src) => updateSlide(index, { src: src ?? "", type: "image" })}
                         />
                         <div>

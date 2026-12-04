@@ -2,14 +2,14 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Quote, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { cn } from "@/lib/utils";
 
 const sb = supabase as any;
 
 export const Testimonials = () => {
   const [i, setI] = useState(0);
-  const data = useSupabaseRealtime<any[]>(
+  const data = useTableData<any[]>(
     async () => {
       const { data, error } = await sb
         .from("testimonials")

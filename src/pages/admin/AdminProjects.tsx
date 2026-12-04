@@ -7,7 +7,7 @@ import { Plus, Pencil, Trash2, Star, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { logActivity } from "@/lib/activity";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 const AdminProjects = () => {
   const [items, setItems] = useState<any[]>([]);

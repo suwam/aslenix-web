@@ -26,10 +26,10 @@ const ClientHome = () => {
   return (
     <ClientPortalLayout title="Welcome back">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Projects" value={stats.projects} icon={FolderKanban} accent="blue" />
-        <StatCard label="Invoices" value={stats.invoices} icon={Receipt} accent="pink" />
-        <StatCard label="Upcoming Meetings" value={stats.meetings} icon={Calendar} accent="magenta" />
-        <StatCard label="Unread Messages" value={stats.unread} icon={MessageSquare} accent="blue" />
+        <StatCard label="Projects" value={stats.projects} icon={FolderKanban} />
+        <StatCard label="Invoices" value={stats.invoices} icon={Receipt} />
+        <StatCard label="Upcoming Meetings" value={stats.meetings} icon={Calendar} />
+        <StatCard label="Unread Messages" value={stats.unread} icon={MessageSquare} />
       </div>
     </ClientPortalLayout>
   );

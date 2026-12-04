@@ -1,22 +1,18 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { z } from "zod";
-import { Eye, EyeOff, KeyRound, Loader2, Lock, ShieldCheck } from "lucide-react";
+import { KeyRound, Loader2, Lock, ShieldCheck } from "lucide-react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
+import { AdminPasswordInput } from "@/components/admin/AdminPasswordInput";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { supabase } from "@/integrations/supabase/client";
-import { useAuth } from "@/contexts/AuthContext";
+import { ADMIN_PASSWORD_MIN_LENGTH, ADMIN_PASSWORD_REQUIREMENTS, changeAdminPassword, isValidNewAdminPassword } from "@/lib/admin-auth";
 import { toast } from "@/hooks/use-toast";
 
 const schema = z
   .object({
     currentPassword: z.string().min(1, "Current password is required"),
-    newPassword: z
-      .string()
-      .min(8, "New password must be at least 8 characters")
-      .max(128, "Password is too long"),
+    newPassword: z.string().refine(isValidNewAdminPassword, ADMIN_PASSWORD_REQUIREMENTS),
     confirmPassword: z.string(),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
@@ -29,11 +25,9 @@ const schema = z
   });
 
 const AdminChangePassword = () => {
-  const { user } = useAuth();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [show, setShow] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,33 +40,14 @@ const AdminChangePassword = () => {
       setError(parsed.error.issues[0].message);
       return;
     }
-    if (!user?.email) {
-      setError("Session expired. Please log in again.");
-      return;
-    }
-
     setSubmitting(true);
-
-    // Re-verify current password by attempting a sign-in
-    const { error: verifyError } = await supabase.auth.signInWithPassword({
-      email: user.email,
-      password: parsed.data.currentPassword,
-    });
-
-    if (verifyError) {
+    try {
+      await changeAdminPassword(parsed.data.currentPassword, parsed.data.newPassword);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not update the admin password.");
+      return;
+    } finally {
       setSubmitting(false);
-      setError("Current password is incorrect.");
-      return;
-    }
-
-    const { error: updateError } = await supabase.auth.updateUser({
-      password: parsed.data.newPassword,
-    });
-    setSubmitting(false);
-
-    if (updateError) {
-      setError(updateError.message);
-      return;
     }
 
     setCurrentPassword("");
@@ -103,7 +78,7 @@ const AdminChangePassword = () => {
             Change <span className="bg-brand-gradient bg-clip-text text-transparent">Password</span>
           </h1>
           <p className="mt-2 text-muted-foreground">
-            Use a strong password with at least 8 characters.
+            Use at least {ADMIN_PASSWORD_MIN_LENGTH} characters.
           </p>
         </div>
 
@@ -116,31 +91,24 @@ const AdminChangePassword = () => {
             <div key={f.id} className="space-y-2">
               <Label htmlFor={f.id} className="text-foreground/90">{f.label}</Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <Input
+                <Lock className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <AdminPasswordInput
                   id={f.id}
-                  type={show ? "text" : "password"}
+                  fieldLabel={f.label}
                   autoComplete={f.autoComplete}
                   value={f.value}
                   onChange={(e) => f.setter(e.target.value)}
-                  className="pl-10 pr-10 h-11 bg-background/40 border-foreground/10 focus-visible:ring-accent"
+                  className="h-11 border-foreground/10 bg-background/40 pl-10 focus-visible:ring-accent"
+                  disabled={submitting}
                   required
                 />
               </div>
             </div>
           ))}
 
-          <button
-            type="button"
-            onClick={() => setShow((v) => !v)}
-            className="flex items-center gap-2 text-xs text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {show ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-            {show ? "Hide passwords" : "Show passwords"}
-          </button>
-
           {error && (
             <motion.div
+              role="alert"
               initial={{ opacity: 0, y: -4 }}
               animate={{ opacity: 1, y: 0 }}
               className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-lg p-3"

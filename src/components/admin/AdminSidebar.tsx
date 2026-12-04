@@ -68,7 +68,12 @@ export const AdminSidebar = () => {
     }`;
 
   const handleLogout = async () => {
-    await signOut();
+    try {
+      await signOut();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not sign out. Try again.");
+      return;
+    }
     toast.success("Logged out");
     navigate("/admin/login", { replace: true });
   };

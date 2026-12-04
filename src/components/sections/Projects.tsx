@@ -14,7 +14,7 @@ import {
   type LucideIcon,
   X,
 } from "lucide-react";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -47,23 +47,13 @@ const parseGallery = (value: unknown): string[] => {
 export const Projects = () => {
   const [active, setActive] = useState<Tab>("All");
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const projects = useSupabaseRealtime<Project[]>(
+  const projects = useTableData<Project[]>(
     async () => {
-      const [{ data }, { data: home }] = await Promise.all([
-        supabase.from("projects").select("id,title,short_description,full_description,cover_image,gallery,category,technologies,project_url,client_name,completion_date")
-          .order("display_order").order("created_at", { ascending: false }),
-        supabase.from("homepage_content").select("featured_project_ids").eq("id", 1).maybeSingle(),
-      ]);
-      const rows = (data ?? []) as Project[];
-      const featuredIds = new Set<string>(home?.featured_project_ids ?? []);
-      if (featuredIds.size === 0) return rows;
-      return [...rows].sort((a, b) => {
-        const aFeat = featuredIds.has(a.id) ? 0 : 1;
-        const bFeat = featuredIds.has(b.id) ? 0 : 1;
-        return aFeat - bFeat;
-      });
+      const { data, error } = await supabase.rpc("aslenix_public_portfolio");
+      if (error) return [];
+      return data ?? [];
     },
-    ["projects", "homepage_content"],
+    ["homepage_content"],
     [],
   );
 

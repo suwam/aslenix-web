@@ -17,7 +17,12 @@ export const AdminLayout = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation();
 
   const handleLogout = async () => {
-    await signOut();
+    try {
+      await signOut();
+    } catch (error) {
+      toast({ title: "Could not sign out", description: error instanceof Error ? error.message : "Try again.", variant: "destructive" });
+      return;
+    }
     toast({ title: "Logged out", description: "You have been signed out securely." });
     navigate("/admin/login", { replace: true });
   };

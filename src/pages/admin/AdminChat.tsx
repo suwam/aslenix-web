@@ -6,14 +6,26 @@ import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { formatDistanceToNow } from "date-fns";
+import { notifyTableUpdated, useTableData } from "@/hooks/useTableData";
+import { toast } from "sonner";
 
 const AdminChat = () => {
   const { user } = useAuth();
   const [convs, setConvs] = useState<any[]>([]);
   const [active, setActive] = useState<any>(null);
-  const [messages, setMessages] = useState<any[]>([]);
   const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const activeId = active?.id as string | undefined;
+
+  const feed = useTableData(async () => {
+    if (!activeId) return null;
+    const { data, error } = await supabase.from("messages").select("*")
+      .eq("conversation_id", activeId).order("created_at");
+    if (error) throw error;
+    return { id: activeId, messages: data ?? [] };
+  }, ["messages"], [activeId], 15_000);
+  const messages = feed?.id === activeId ? feed?.messages ?? [] : [];
 
   const loadConvs = async () => {
     const { data } = await supabase.from("conversations").select("*, clients(company_name)").order("last_message_at", { ascending: false });
@@ -22,25 +34,27 @@ const AdminChat = () => {
   useEffect(() => { loadConvs(); }, []);
 
   useEffect(() => {
-    if (!active) return;
-    supabase.from("messages").select("*").eq("conversation_id", active.id).order("created_at").then(({ data }) => setMessages(data ?? []));
-    supabase.from("conversations").update({ unread_admin: 0 }).eq("id", active.id).then(loadConvs);
-
-    const ch = supabase.channel(`conv-${active.id}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `conversation_id=eq.${active.id}` },
-        (p) => setMessages((m) => [...m, p.new as any]))
-      .subscribe();
-    return () => { supabase.removeChannel(ch); };
-  }, [active]);
+    if (!activeId) return;
+    supabase.from("conversations").update({ unread_admin: 0 }).eq("id", activeId).then(loadConvs);
+  }, [activeId]);
 
   useEffect(() => { scroller.current?.scrollTo({ top: scroller.current.scrollHeight, behavior: "smooth" }); }, [messages]);
 
   const send = async () => {
-    if (!text.trim() || !active) return;
-    const body = text.trim(); setText("");
-    await supabase.from("messages").insert({
-      conversation_id: active.id, sender_id: user?.id, sender_role: "admin", body,
-    });
+    if (!text.trim() || !activeId || sending) return;
+    const draft = text;
+    setSending(true);
+    try {
+      const { error } = await supabase.from("messages").insert({
+        conversation_id: activeId, sender_id: user?.id, sender_role: "admin", body: draft.trim(),
+      });
+      if (error) return toast.error(error.message);
+      setText((current) => current === draft ? "" : current);
+      notifyTableUpdated("messages");
+      void loadConvs();
+    } finally {
+      setSending(false);
+    }
   };
 
   return (

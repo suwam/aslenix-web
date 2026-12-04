@@ -11,7 +11,7 @@ import { toSlug } from "@/lib/utils-slug";
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { RichEditor } from "@/components/admin/RichEditor";
 import { logActivity } from "@/lib/activity";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 import { Sparkles } from "lucide-react";
 
 const empty = {

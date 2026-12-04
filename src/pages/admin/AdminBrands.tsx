@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { MediaPicker } from "@/components/admin/MediaPicker";
 import { Plus, Trash2, Pencil, Star } from "lucide-react";
 import { toast } from "sonner";
-import { notifyTableUpdated } from "@/hooks/useSupabaseRealtime";
+import { notifyTableUpdated } from "@/hooks/useTableData";
 
 type Brand = {
   id?: string;

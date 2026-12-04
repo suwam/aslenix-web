@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { IMAGE_FILES, uploadMedia } from "@/lib/media-upload";
+import { isVideoSource } from "@/lib/video";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { Upload, ImageIcon, X, Crop, MoveHorizontal, MoveVertical, ZoomIn } from "lucide-react";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Props = {
   value?: string | null;
   onChange: (url: string | null) => void;
   label?: string;
   cropAspect?: number | null;
+  onUploadStateChange?: (active: boolean) => void;
 };
 
-export const MediaPicker = ({ value, onChange, label = "Image", cropAspect = 16 / 9 }: Props) => {
+export const MediaPicker = ({ value, onChange, label = "Image", cropAspect = 16 / 9, onUploadStateChange }: Props) => {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [open, setOpen] = useState(false);
@@ -27,10 +30,10 @@ export const MediaPicker = ({ value, onChange, label = "Image", cropAspect = 16 
   const loadLibrary = async () => {
     const { data } = await supabase
       .from("media_library")
-      .select("id,public_url,file_name")
+      .select("id,public_url,file_name,mime_type")
       .order("created_at", { ascending: false })
       .limit(60);
-    setLibrary(data ?? []);
+    setLibrary((data ?? []).filter((file) => !file.mime_type?.startsWith("video/") && !isVideoSource(file.public_url)));
   };
 
   useEffect(() => { if (open) loadLibrary(); }, [open]);
@@ -88,7 +91,7 @@ export const MediaPicker = ({ value, onChange, label = "Image", cropAspect = 16 
 
   const prepareCrop = (file: File) => {
     if (file.size > 10 * 1024 * 1024) { toast.error("Max 10MB"); return; }
-    if (!file.type.startsWith("image/")) { toast.error("Please choose an image file"); return; }
+    if (file.type && !file.type.startsWith("image/")) { toast.error("Please choose an image file"); return; }
     if (cropAspect === null) {
       compressOriginal(file).then(f => upload(f)).catch(() => upload(file));
       return;
@@ -141,21 +144,15 @@ export const MediaPicker = ({ value, onChange, label = "Image", cropAspect = 16 
   const upload = async (file: File) => {
     if (file.size > 10 * 1024 * 1024) { toast.error("Max 10MB"); return; }
     setUploading(true);
+    onUploadStateChange?.(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      const path = `${user?.id ?? "anon"}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const { error } = await supabase.storage.from("media").upload(path, file, { upsert: false });
-      if (error) throw error;
-      const { data: pub } = supabase.storage.from("media").getPublicUrl(path);
-      await supabase.from("media_library").insert({
-        file_name: file.name, storage_path: path, public_url: pub.publicUrl,
-        mime_type: file.type, size_bytes: file.size, uploaded_by: user?.id,
-      });
-      onChange(pub.publicUrl);
+      const uploaded = await uploadMedia(file, "image");
+      onChange(uploaded.public_url);
       toast.success("Uploaded");
-    } catch (e: any) {
-      toast.error(e.message ?? "Upload failed");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Upload failed");
     } finally {
+      onUploadStateChange?.(false);
       setUploading(false);
     }
   };
@@ -218,14 +215,17 @@ export const MediaPicker = ({ value, onChange, label = "Image", cropAspect = 16 
           <ImageIcon className="w-3.5 h-3.5" /> Pick from library
         </Button>
         <input
-          ref={fileRef} type="file" accept="image/*" hidden
+          ref={fileRef} type="file" accept={IMAGE_FILES} hidden
           onChange={(e) => { const f = e.target.files?.[0]; if (f) prepareCrop(f); e.target.value = ""; }}
         />
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Media Library</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Media Library</DialogTitle>
+            <DialogDescription>Choose an image for this field.</DialogDescription>
+          </DialogHeader>
           {library.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground text-sm">No media yet. Upload some files first.</div>
           ) : (
@@ -246,7 +246,10 @@ export const MediaPicker = ({ value, onChange, label = "Image", cropAspect = 16 
 
       <Dialog open={!!cropFile} onOpenChange={(nextOpen) => { if (!nextOpen) resetCrop(); }}>
         <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>Crop Photo</DialogTitle></DialogHeader>
+          <DialogHeader>
+            <DialogTitle>Crop Photo</DialogTitle>
+            <DialogDescription>Adjust the crop or upload the original image.</DialogDescription>
+          </DialogHeader>
           {cropUrl && (
             <div className="space-y-5">
               <div

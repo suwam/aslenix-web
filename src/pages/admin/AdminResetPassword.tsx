@@ -1,136 +1,89 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { z } from "zod";
-import { KeyRound, Loader2, Lock, ShieldCheck } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { AdminPasswordInput } from "@/components/admin/AdminPasswordInput";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/Logo";
-import { toast } from "@/hooks/use-toast";
-
-const schema = z
-  .object({
-    password: z.string().min(8, "Password must be at least 8 characters").max(128),
-    confirm: z.string(),
-  })
-  .refine((d) => d.password === d.confirm, { message: "Passwords do not match", path: ["confirm"] });
+import { ADMIN_PASSWORD_MIN_LENGTH, ADMIN_PASSWORD_REQUIREMENTS, isValidNewAdminPassword, resetAdminPassword } from "@/lib/admin-auth";
 
 const AdminResetPassword = () => {
-  const navigate = useNavigate();
-  const [password, setPassword] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const { hash } = useLocation();
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [ready, setReady] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [error, setError] = useState("");
+  const token = new URLSearchParams(hash.slice(1)).get("token") ?? "";
+  const hasToken = /^[a-f0-9]{64}$/.test(token);
 
   useEffect(() => {
-    // Supabase places a recovery session in the URL hash; the client picks it up automatically.
-    const hash = window.location.hash;
-    if (hash.includes("type=recovery") || hash.includes("access_token")) {
-      setReady(true);
-    } else {
-      // Also accept already-active recovery session.
-      supabase.auth.getSession().then(({ data }) => setReady(!!data.session));
-    }
+    const policy = document.createElement("meta");
+    policy.name = "referrer";
+    policy.content = "no-referrer";
+    document.head.appendChild(policy);
+    return () => policy.remove();
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    const parsed = schema.safeParse({ password, confirm });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0].message);
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const password = String(fields.get("password") ?? "");
+    if (!isValidNewAdminPassword(password)) {
+      setError(ADMIN_PASSWORD_REQUIREMENTS);
       return;
     }
+    if (password !== fields.get("confirmation")) {
+      setError("The passwords do not match.");
+      return;
+    }
+    setError("");
     setSubmitting(true);
-    const { error: updateError } = await supabase.auth.updateUser({ password: parsed.data.password });
-    setSubmitting(false);
-    if (updateError) {
-      setError(updateError.message);
-      return;
+    try {
+      await resetAdminPassword(token, password);
+      window.history.replaceState(window.history.state, "", "/admin/reset-password");
+      setCompleted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not reset your password.");
+    } finally {
+      setSubmitting(false);
     }
-    toast({ title: "Password reset", description: "You can now sign in with your new password." });
-    await supabase.auth.signOut();
-    navigate("/admin/login", { replace: true });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background relative overflow-hidden px-4">
-
-
-
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="relative w-full max-w-md"
-      >
-        <div className="glass rounded-3xl p-8 md:p-10 border border-foreground/10">
-          <div className="flex flex-col items-center mb-8">
-            <Logo />
-            <div className="mt-6 flex items-center gap-2 px-3 py-1 rounded-full glass border border-foreground/10">
-              <ShieldCheck className="w-4 h-4 text-accent" />
-              <span className="text-xs font-medium tracking-wider uppercase text-muted-foreground">
-                Set New Password
-              </span>
-            </div>
-            <h1 className="mt-5 font-display text-3xl font-bold text-center bg-brand-gradient bg-clip-text text-transparent">
-              Reset Password
-            </h1>
-          </div>
-
-          {!ready ? (
-            <p className="text-sm text-muted-foreground text-center">
-              This link is invalid or has expired. Request a new password reset email.
+    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+      <div className="glass rounded-3xl p-8 md:p-10 border border-foreground/10 w-full max-w-md">
+        <div className="flex justify-center"><Logo /></div>
+        <h1 className="mt-6 font-display text-3xl font-bold text-center">Choose a new password</h1>
+        {completed ? (
+          <>
+            <p role="status" className="my-5 text-sm text-muted-foreground text-center">
+              Your password was reset. Sign in with your new password.
             </p>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div className="space-y-2">
-                <Label htmlFor="password">New password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete="new-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="pl-10 h-11 bg-background/40 border-foreground/10 focus-visible:ring-accent"
-                    required
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirm">Confirm new password</Label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                  <Input
-                    id="confirm"
-                    type="password"
-                    autoComplete="new-password"
-                    value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                    className="pl-10 h-11 bg-background/40 border-foreground/10 focus-visible:ring-accent"
-                    required
-                  />
-                </div>
-              </div>
-
-              {error && (
-                <div className="text-sm text-destructive bg-destructive/10 border border-destructive/30 rounded-lg p-3">
-                  {error}
-                </div>
-              )}
-
-              <Button type="submit" variant="hero" size="lg" className="w-full" disabled={submitting}>
-                {submitting ? <><Loader2 className="w-4 h-4 animate-spin" /> Updating...</> : <><KeyRound className="w-4 h-4" /> Update Password</>}
-              </Button>
-            </form>
-          )}
-        </div>
-      </motion.div>
+            <Button asChild variant="hero" className="w-full"><a href="/admin/login">Sign in</a></Button>
+          </>
+        ) : hasToken ? (
+          <form className="my-5 space-y-4" onSubmit={submit}>
+            <p className="text-sm text-muted-foreground">Use at least {ADMIN_PASSWORD_MIN_LENGTH} characters.</p>
+            <div className="space-y-2">
+              <Label htmlFor="new-password">New password</Label>
+              <AdminPasswordInput id="new-password" name="password" fieldLabel="New password" autoComplete="new-password" required disabled={submitting} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="confirm-password">Confirm new password</Label>
+              <AdminPasswordInput id="confirm-password" name="confirmation" fieldLabel="Confirm new password" autoComplete="new-password" required disabled={submitting} />
+            </div>
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+            <Button type="submit" variant="hero" className="w-full" disabled={submitting}>
+              {submitting ? "Saving password…" : "Reset password"}
+            </Button>
+          </form>
+        ) : (
+          <p className="my-5 text-sm text-muted-foreground text-center">Open the reset link from your email.</p>
+        )}
+        {!completed && (
+          <Button asChild variant="glass" className="w-full">
+            <Link to="/admin/forgot-password">Request a new link</Link>
+          </Button>
+        )}
+      </div>
     </div>
   );
 };

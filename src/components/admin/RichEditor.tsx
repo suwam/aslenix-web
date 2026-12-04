@@ -11,7 +11,7 @@ type Props = { value: string; onChange: (v: string) => void };
 export const RichEditor = ({ value, onChange }: Props) => {
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      StarterKit.configure({ link: false }),
       Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-accent underline" } }),
       Image.configure({ HTMLAttributes: { class: "rounded-lg my-4 max-w-full" } }),
     ],

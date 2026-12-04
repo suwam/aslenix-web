@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { getVideoEmbedUrl, isVideoSource, type HeroSlide } from "@/lib/video";
 import { CinematicVideoShowcase } from "@/components/sections/CinematicVideoShowcase";
-import { useSupabaseRealtime } from "@/hooks/useSupabaseRealtime";
+import { useTableData } from "@/hooks/useTableData";
 import { supabase } from "@/integrations/supabase/client";
 import dashboardOne from "@/assets/project-1.webp";
 import dashboardTwo from "@/assets/project-5.webp";
@@ -103,7 +103,7 @@ export const Hero = () => {
   const [isPlaying, setIsPlaying] = useState(true);
   const [enhanced, setEnhanced] = useState(false);
   const [cachedData] = useState<any>(() => readCachedHomepageData());
-  const liveHomepageData = useSupabaseRealtime<any>(
+  const liveHomepageData = useTableData<any>(
     async () => {
       const data = await fetchHomepageData();
       if (data) cacheHomepageData(data);

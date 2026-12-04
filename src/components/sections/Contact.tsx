@@ -59,53 +59,23 @@ export const Contact = () => {
     }
     const phone = `+${parsed.data.phone.replace(/\D/g, "")}`;
     setLoading(true);
-    const { error } = await supabase.from("leads").insert({
-      name: parsed.data.name, email: parsed.data.email,
-      phone, message: parsed.data.message,
-      source: "website",
-    });
-    if (error) {
-      setLoading(false);
-      toast.error("Couldn't send your message. Please try again.");
-      return;
-    }
-
-    const { data: mailData, error: mailError } = await supabase.functions.invoke("send-contact-email", {
-      body: {
+    try {
+      const { error } = await supabase.from("leads").insert({
         name: parsed.data.name,
         email: parsed.data.email,
         phone,
         message: parsed.data.message,
-      },
-    });
+        source: "website",
+      });
+      if (error) throw error;
 
-    if (mailError || !mailData?.sent) {
-      try {
-        await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(email)}`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            name: parsed.data.name,
-            email: parsed.data.email,
-            phone,
-            message: parsed.data.message,
-            _subject: `New Contact Message from ${parsed.data.name} — ASLENIX`,
-            _replyto: parsed.data.email,
-            _template: "table",
-            _captcha: "false",
-          }),
-        });
-      } catch (fallbackErr) {
-        console.warn("Lead saved, fallback email notification skipped:", fallbackErr);
-      }
+      toast.success("Enquiry received. Thank you for contacting us.");
+      setForm({ name: "", email: "", phone: "", message: "" });
+    } catch {
+      toast.error("We couldn't save your enquiry. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
-    toast.success("Message sent! We'll be in touch within 24 hours.");
-    setForm({ name: "", email: "", phone: "", message: "" });
   };
 
   return (

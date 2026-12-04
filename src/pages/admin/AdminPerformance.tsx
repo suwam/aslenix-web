@@ -37,9 +37,9 @@ const AdminPerformance = () => {
       <Button onClick={clear} variant="ghost" size="sm"><Trash2 className="w-3.5 h-3.5" /> Clear logs</Button>
     }>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <StatCard label="Errors (7d)" value={errors.length} icon={AlertTriangle} accent="magenta" />
-        <StatCard label="Avg load" value={`${Math.round(avgLoad)}ms`} icon={Gauge} accent="blue" />
-        <StatCard label="Unique pages" value={new Set(errors.map((e) => e.page_path)).size} icon={Activity} accent="pink" />
+        <StatCard label="Errors (7d)" value={errors.length} icon={AlertTriangle} />
+        <StatCard label="Avg load" value={`${Math.round(avgLoad)}ms`} icon={Gauge} />
+        <StatCard label="Unique pages" value={new Set(errors.map((e) => e.page_path)).size} icon={Activity} />
       </div>
 
       <div className="gradient-border glass rounded-2xl p-6 mb-6">
